@@ -1,17 +1,15 @@
-"use client";
-
-import Boulders from "@/src/components/Boulder";
-import CameraFeed from "@/src/components/CameraFeed";
-import StartScreen from "@/src/components/StartScreen";
+import Boulders from "./components/Boulder";
+import CameraFeed from "./components/CameraFeed";
+import StartScreen from "./components/StartScreen";
 import { useState, useEffect, useRef, useMemo } from "react";
-import { GameSettings } from "@/src/types/settings.type";
+import { GameSettings } from "./types/settings.type";
 import Webcam from "react-webcam";
 import { InferenceEngine, CVImage } from "inferencejs";
-import { Prediction } from "@/src/types/inference.type";
-import { InferencejsPrediction } from "@/src/types/inference.type";
-import CountdownTimer from "@/src/components/CountdownTimer";
+import { Prediction } from "./types/inference.type";
+import { InferencejsPrediction } from "./types/inference.type";
+import CountdownTimer from "./components/CountdownTimer";
 
-export default function Home() {
+export default function App() {
   const inferEngine = useMemo(() => {
     return new InferenceEngine();
   }, []);
@@ -33,7 +31,7 @@ export default function Home() {
     if (isCountingDown && !modelWorkerId && !modelLoading) {
       setModelLoading(true);
       inferEngine
-        .startWorker("distress-detection-a0xh3", 3, process.env.NEXT_PUBLIC_INFERENCEJS_API_KEY as string)
+        .startWorker("distress-detection-a0xh3", 3, import.meta.env.VITE_INFERENCEJS_API_KEY)
         .then((id: string) => setModelWorkerId(id));
     }
   }, [inferEngine, modelLoading, modelWorkerId, isCountingDown]);

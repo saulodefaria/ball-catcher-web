@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo, Dispatch, SetStateAction } from "react";
-import "@/src/styles/Boulder.css";
-import { Prediction } from "@/src/types/inference.type";
-import { GameSettings } from "@/src/types/settings.type";
+import "../styles/Boulder.css";
+import { Prediction } from "../types/inference.type";
+import { GameSettings } from "../types/settings.type";
 
 const BOULDER_SIZE = 50; // pixels
 const HEART_SIZE = 50; // pixels
@@ -204,7 +204,7 @@ const Boulders = ({
       {hearts.map((heart) => (
         <Heart key={heart.id} x={heart.x} y={heart.y} />
       ))}
-      {process.env.NEXT_PUBLIC_DEBUG === "true" &&
+      {import.meta.env.VITE_DEBUG === "true" &&
         handPositions?.map((hand, i) => (
           <DebugBox
             key={i}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import "@/src/styles/CountdownTimer.css";
+import "../styles/CountdownTimer.css";
 
 interface CountdownTimerProps {
   onComplete: () => void;

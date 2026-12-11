@@ -1,82 +1,28 @@
-# Ball Catcher App (Next.js Version)
+# Ball Catcher
 
-An interactive game that uses computer vision to detect hand movements and catch falling balls, powered by [Roboflow](https://roboflow.com).
+Use your webcam and your hands to catch falling balls. Choose Easy, Medium, Hard, or Extreme. Each catch earns a point, a missed ball costs a life, and catching a heart restores a life up to a maximum of five. [Watch the gameplay demo](https://www.loom.com/share/1dd3c0434f2e4cdd998974a5ced44f15?sid=6818d17d-1384-40a8-81f8-da972e41fbe1).
 
-## Demo
+## Local development
 
-Test the app at: https://catch.saulofaria.com/
+Install Node.js 22.19 or later, then run `npm ci`. Create `.env.local` in the project root with your Roboflow **publishable** browser key for the `distress-detection-a0xh3` model, version 3.
 
-Here's a quick demo in video: [Click here](https://www.loom.com/share/1dd3c0434f2e4cdd998974a5ced44f15?sid=6818d17d-1384-40a8-81f8-da972e41fbe1)
-
-## Prerequisites
-
-- Node.js 18 or higher
-- npm 9 or higher
-- A Roboflow account with access to the hand detection model
-
-## Installation
-
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/yourusername/ball-catcher-next.git
-   cd ball-catcher-next
-   ```
-
-2. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-3. Configure environment variables:
-   ```bash
-   cp .env.example .env.local
-   # Edit .env.local with your actual values
-   ```
-
-## Environment Variables
-
-Create a `.env.local` file in the root directory with the following variables:
-
-```env
-NEXT_PUBLIC_DEBUG=true
-NEXT_PUBLIC_INFERENCEJS_API_KEY=your_inferencejs_api_key
-HAND_DETECTION_API_KEY=your_hand_detection_api_key
+```dotenv
+VITE_INFERENCEJS_API_KEY=your_publishable_key
+VITE_DEBUG=false
 ```
 
-- `NEXT_PUBLIC_DEBUG` - Set to "true" to enable debug mode (shows hand detection boxes)
-- `NEXT_PUBLIC_INFERENCEJS_API_KEY` - Your Roboflow API key for client-side inference
-- `HAND_DETECTION_API_KEY` - Your Roboflow API key for server-side inference
+Set `VITE_DEBUG=true` to display hand detection boxes. Vite embeds these variables in the browser bundle at build time. If migrating an existing environment, rename `NEXT_PUBLIC_INFERENCEJS_API_KEY` and `NEXT_PUBLIC_DEBUG` to the names above. The obsolete server-side `HAND_DETECTION_API_KEY` can be omitted.
 
-## Running the Application
+Run `npm run dev` and open the local URL printed by Vite. Allow camera access and choose a difficulty. Gameplay needs a WebRTC-capable browser, a camera, and network access to load the model. React Webcam supplies frames to InferenceJS, which runs detection in the browser.
 
-1. Start the development server:
+## Static build and preview
 
-   ```bash
-   npm run dev
-   ```
+```sh
+npm run typecheck
+npm run build
+npm run preview
+```
 
-2. Open your browser and navigate to `http://localhost:3000`
+Vite builds the React 19 and TypeScript app into `dist/`. Tailwind CSS 3 runs through PostCSS. Wrangler serves that directory locally at `http://localhost:8787`.
 
-## Game Features
-
-- Multiple difficulty levels (Easy, Medium, Hard, Extreme)
-- Score tracking
-- Lives system with heart power-ups
-- Real-time hand detection
-- Smooth animations and visual feedback
-
-## Development
-
-- Built with Next.js 15 and TypeScript
-- Uses Roboflow's InferenceJS for client-side hand detection
-- Responsive design that works on various screen sizes
-
-## Browser Compatibility
-
-The app requires:
-
-- A modern browser with WebRTC support for webcam access
-- Hardware acceleration for optimal performance
-- A working webcam
+`npm run deploy` builds the app and deploys the Workers Static Assets to `catch.saulofaria.com` (and the `ball-catcher.<account-subdomain>.workers.dev` preview URL).

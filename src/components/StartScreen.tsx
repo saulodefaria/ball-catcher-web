@@ -1,5 +1,5 @@
-import "@/src/styles/StartScreen.css";
-import { GameSettings } from "@/src/types/settings.type";
+import "../styles/StartScreen.css";
+import { GameSettings } from "../types/settings.type";
 
 const DIFFICULTY_SETTINGS: { [key: string]: GameSettings } = {
   easy: {
