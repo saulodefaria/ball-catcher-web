@@ -1,155 +1,72 @@
-import Boulders from "./components/Boulder";
-import CameraFeed from "./components/CameraFeed";
-import StartScreen from "./components/StartScreen";
-import { useState, useEffect, useRef, useMemo } from "react";
-import { GameSettings } from "./types/settings.type";
-import Webcam from "react-webcam";
-import { InferenceEngine, CVImage } from "inferencejs";
-import { Prediction } from "./types/inference.type";
-import { InferencejsPrediction } from "./types/inference.type";
-import CountdownTimer from "./components/CountdownTimer";
+import { useCallback, useState } from "react";
+import { Menu } from "./components/Menu";
+import { Game } from "./components/Game";
+import type { Level, Mode } from "./game/round";
+import { playSound, type Sound } from "./game/sound";
+
+function read(key: string) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function save(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* Storage may be disabled. */
+  }
+}
 
 export default function App() {
-  const inferEngine = useMemo(() => {
-    return new InferenceEngine();
-  }, []);
+  const [best, setBest] = useState(() => Number(read("ball-catcher.best")) || 0);
+  const [muted, setMuted] = useState(() => read("ball-catcher.muted") === "true");
+  const [level, setLevel] = useState<Level>("Easy");
+  const [session, setSession] = useState<{ mode: Mode; id: number } | null>(null);
+  const sound = useCallback<Sound>(
+    (name) => {
+      if (!muted) playSound(name);
+    },
+    [muted],
+  );
 
-  const webcamRef = useRef<Webcam | null>(null);
-  const [modelWorkerId, setModelWorkerId] = useState<string | null>(null);
-  const [modelLoading, setModelLoading] = useState(false);
-  const [handPositions, setHandPositions] = useState<Prediction[]>([]);
-  const [displaySize, setDisplaySize] = useState<{ width: number; height: number } | null>(null);
-  const [gameSettings, setGameSettings] = useState<GameSettings | null>(null);
-  const [score, setScore] = useState(0);
-  const [isCountingDown, setIsCountingDown] = useState(false);
-  const [isGameActive, setIsGameActive] = useState(false);
-  const [lives, setLives] = useState(0);
-  const [gameOver, setGameOver] = useState(false);
+  function toggle() {
+    save("ball-catcher.muted", String(!muted));
+    if (muted) playSound("select");
+    setMuted(!muted);
+  }
 
-  // Load the model when the countdown starts
-  useEffect(() => {
-    if (isCountingDown && !modelWorkerId && !modelLoading) {
-      setModelLoading(true);
-      inferEngine
-        .startWorker("distress-detection-a0xh3", 3, import.meta.env.VITE_INFERENCEJS_API_KEY)
-        .then((id: string) => setModelWorkerId(id));
+  function record(score: number) {
+    if (score > best) {
+      save("ball-catcher.best", String(score));
+      setBest(score);
     }
-  }, [inferEngine, modelLoading, modelWorkerId, isCountingDown]);
+  }
 
-  // Stop the model when the game is over
-  useEffect(() => {
-    if (!isGameActive && modelWorkerId) {
-      inferEngine.stopWorker(modelWorkerId);
-      setModelWorkerId(null);
-      setModelLoading(false);
-    }
-  }, [isGameActive, modelWorkerId, inferEngine]);
+  function start(mode: Mode) {
+    sound("start");
+    setSession({ mode, id: (session?.id ?? 0) + 1 });
+  }
 
-  useEffect(() => {
-    if (!displaySize) return;
-
-    const frameInterval = 1000 / 30; // 30 FPS
-    let animationFrameId: number;
-    let lastFrameTime = 0;
-
-    const processFrame = async (timestamp: number) => {
-      if (timestamp - lastFrameTime >= frameInterval && modelWorkerId) {
-        try {
-          const img = new CVImage(webcamRef.current?.video || null);
-          const predictions = await inferEngine.infer(modelWorkerId, img);
-
-          const scaledPredictions = predictions.map((prediction: InferencejsPrediction) => ({
-            x: displaySize.width - (prediction.bbox.x + prediction.bbox.width),
-            y: prediction.bbox.y,
-            width: prediction.bbox.width,
-            height: prediction.bbox.height,
-          }));
-
-          setHandPositions(scaledPredictions);
-        } catch (error) {
-          console.error("Inference error:", error);
-        }
-        lastFrameTime = timestamp;
-      }
-      animationFrameId = requestAnimationFrame(processFrame);
-    };
-
-    animationFrameId = requestAnimationFrame(processFrame);
-
-    return () => {
-      if (animationFrameId) {
-        cancelAnimationFrame(animationFrameId);
-      }
-    };
-  }, [displaySize, modelWorkerId, inferEngine]);
-
-  const handleStart = (settings: GameSettings) => {
-    setGameSettings(settings);
-    setScore(0);
-    setLives(settings.initialLives);
-    setGameOver(false);
-    setIsCountingDown(true);
-  };
-
-  const handleCountdownComplete = () => {
-    setIsCountingDown(false);
-    setIsGameActive(true);
-  };
-
-  const handleGameOver = () => {
-    setGameOver(true);
-    setIsGameActive(false);
-  };
-
-  const handleExit = () => {
-    setGameSettings(null);
-    setIsGameActive(false);
-    setGameOver(false);
-  };
-
-  const handleDisplaySize = (size: { width: number; height: number }) => {
-    setDisplaySize(size);
-  };
-
-  return (
-    <div className="App">
-      <div className="game-container">
-        <CameraFeed ref={webcamRef} onDisplaySize={handleDisplaySize} displaySize={displaySize} />
-        {gameSettings && displaySize ? (
-          <>
-            {isCountingDown && <CountdownTimer onComplete={handleCountdownComplete} />}
-            {gameOver ? (
-              <div className="game-over-overlay">
-                <div className="game-over-content">
-                  <h2>Game Over!</h2>
-                  <p>Final Score: {score}</p>
-                  <button onClick={() => handleStart(gameSettings)}>Play Again</button>
-                  <button onClick={handleExit}>Exit</button>
-                </div>
-              </div>
-            ) : (
-              isGameActive && (
-                <Boulders
-                  handPositions={handPositions}
-                  displaySize={displaySize}
-                  gameSettings={gameSettings}
-                  setScore={setScore}
-                  lives={lives}
-                  setLives={setLives}
-                  onGameOver={handleGameOver}
-                />
-              )
-            )}
-            <button className="exit-button" onClick={handleExit}>
-              Exit
-            </button>
-            <div className="score">Score: {score}</div>
-            <div className="lives">Lives: {lives}</div>
-          </>
-        ) : (
-          <StartScreen onStart={handleStart} />
-        )}
-      </div>
-    </div>
+  const common = { best, level, muted, toggle, start };
+  return session ? (
+    <Game
+      key={session.id}
+      {...common}
+      mode={session.mode}
+      sound={sound}
+      record={record}
+      exit={() => setSession(null)}
+    />
+  ) : (
+    <Menu
+      {...common}
+      select={(item) => {
+        sound("select");
+        setLevel(item);
+      }}
+    />
   );
 }

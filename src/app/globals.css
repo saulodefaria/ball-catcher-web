@@ -1,124 +1,157 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "@fontsource/press-start-2p/latin-400.css";
+@import "@fontsource/pixelify-sans/latin-600.css";
+@import "@fontsource/chakra-petch/latin-600.css";
 
-.App {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background-color: #1a1a1a;
-  padding: 20px;
+:root {
+  --ink: #150e35;
+  --gold: #ffe05b;
+  --arcade: "Press Start 2P", monospace;
+  --pixel: "Pixelify Sans", monospace;
+  color-scheme: dark;
+  color: white;
+  background: #100f37;
+  font: 600 18px "Chakra Petch", sans-serif;
 }
 
-.game-container {
+* { box-sizing: border-box; }
+body, p, h1, h2 { margin: 0; }
+img { image-rendering: pixelated; user-select: none; -webkit-user-drag: none; }
+svg { width: 1.2em; height: 1.2em; flex-shrink: 0; }
+button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+}
+button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+button:hover { filter: brightness(1.16); }
+button:active { transform: translateY(3px); }
+.sky {
+  isolation: isolate;
   position: relative;
   width: 100%;
-  height: 100%;
-  margin: 0 auto;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
   overflow: hidden;
-  aspect-ratio: 16 / 9;
 }
-
-.exit-button {
+.sky::before {
+  content: "";
   position: absolute;
-  top: 20px;
-  right: 20px;
-  padding: 8px 16px;
-  background-color: #ff4444;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  z-index: 3;
+  inset: 0;
+  z-index: -2;
+  background: #301b68 url("/art/valley.png") center bottom / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+@media (max-aspect-ratio: 9/10) {
+  .sky::before { background-image: url("/art/valley-tall.png"); }
 }
 
-.exit-button:hover {
-  background-color: #ff0000;
+.pixel {
+  --edge: #9583ea;
+  --top: #4a3b91;
+  --face: #2c225f;
+  --depth: #1c154b;
+  --cut: polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));
+  position: relative;
+  isolation: isolate;
+  filter: drop-shadow(0 4px 0 #140c36);
+  padding: 0 1.1em 5px;
+  transition: transform 100ms;
 }
-
-.score {
+.pixel::before, .pixel::after {
+  content: "";
   position: absolute;
-  top: 60px;
-  right: 20px;
-  background-color: rgba(0, 0, 0, 0.7);
-  color: white;
-  padding: 10px 20px;
-  border-radius: 4px;
-  font-size: 1.2rem;
-  z-index: 3;
+  inset: 0;
+  clip-path: var(--cut);
+  z-index: -1;
+  background: var(--ink);
 }
-
-.lives {
-  position: absolute;
-  top: 110px;
-  right: 20px;
-  background-color: rgba(0, 0, 0, 0.7);
-  color: white;
-  padding: 10px 20px;
-  border-radius: 4px;
-  font-size: 1.2rem;
-  z-index: 3;
-}
-
-.game-over-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.8);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 20;
-}
-
-.game-over-content {
-  background-color: #333;
-  padding: 2rem;
+.pixel::after {
+  inset: 3px;
+  background: var(--face);
+  box-shadow: inset 0 0 0 3px var(--edge), inset 0 7px var(--top), inset 0 -8px var(--depth);
   border-radius: 8px;
+}
+@media (hover:hover) {
+  .pixel:hover { filter: brightness(1.16) drop-shadow(0 5px 0 var(--ink)); transform: translateY(-2px); }
+}
+.pixel:active { transform: translateY(3px); filter: drop-shadow(0 1px var(--ink)); }
+.primary {
+  --edge: #91ffd9;
+  --face: #38f2af;
+  --top: #68ffc4;
+  --depth: #0cad8c;
+  text-transform: uppercase;
+  color: #121437;
+  font: 400 clamp(15px, 2.4vmin, 21px) var(--arcade);
+  gap: 0.85em;
+  height: clamp(62px, 8.8vmin, 80px);
+  width: min(100%, 330px);
+}
+.primary::after {
+  inset: 4px;
+  box-shadow: inset 0 4px #baffdc, inset 4px 0 var(--edge), inset -4px 0 #1ad59f, inset 0 -8px var(--depth), inset 0 -12px #27e6a8;
+}
+.pointer-link {
+  min-height: 44px;
+  font: 600 19px var(--pixel);
+  text-shadow: 0 2px var(--ink);
+}
+.pointer-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.pointer-link svg { width: 18px; height: 18px; filter: drop-shadow(0 2px var(--ink)); }
+.pointer-link img { width: 22px; }
+.topbar {
+  position: absolute;
+  top: max(env(safe-area-inset-top), clamp(16px, 3.5vh, 38px));
+  left: max(env(safe-area-inset-left), clamp(16px, 3vw, 52px));
+  right: max(env(safe-area-inset-right), clamp(16px, 3vw, 52px));
+  display: flex;
+  z-index: 3;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.tools { display: flex; gap: 10px; pointer-events: auto; }
+.tool {
+  --edge: #7063b0;
+  --face: #241d52;
+  --top: #352c6a;
+  width: 50px;
+  height: 50px;
+  padding: 0 0 3px;
+  color: #fbf7ff;
+  filter: drop-shadow(0 2px 0 var(--ink));
+}
+.tool svg { width: 21px; height: 21px; }
+.panel {
+  color: white;
+  background: #201847;
+  width: min(440px, calc(100% - 42px));
+  padding: clamp(20px, 5vw, 36px);
   text-align: center;
-  color: white;
+  border: 4px solid #9988f0;
+  box-shadow: 0 0 0 5px var(--ink), 0 10px var(--ink), inset 0 5px #453279;
+  border-radius: 10px;
 }
-
-.game-over-content h2 {
-  font-size: 2.5rem;
-  margin-bottom: 1rem;
+.panel h2 { font: 400 clamp(16px, 4vw, 22px)/1.5 var(--arcade); color: var(--gold); text-transform: uppercase; }
+.panel p { font-size: 17px; margin-top: 14px; line-height: 1.4; }
+.panel .primary { margin-top: 24px; font-size: 16px; height: 62px; }
+.panel .pointer-link { margin-top: 10px; }
+.panel::backdrop, .overlay { background: #0f092aba; }
+@media (max-width: 600px), (max-height: 570px) {
+  .tool { height: 44px; width: 44px; }
+  .tools { gap: 4px; }
+  .tool svg { width: 18px; height: 18px; }
 }
-
-.game-over-content p {
-  font-size: 1.5rem;
-  margin-bottom: 2rem;
-}
-
-.game-over-content button {
-  padding: 0.8rem 1.5rem;
-  margin: 0.5rem;
-  font-size: 1.2rem;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  background-color: #4caf50;
-  color: white;
-  transition: background-color 0.2s;
-}
-
-.game-over-content button:hover {
-  background-color: #45a049;
-}
-
-.game-over-content button:last-child {
-  background-color: #f44336;
-}
-
-.game-over-content button:last-child:hover {
-  background-color: #da190b;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

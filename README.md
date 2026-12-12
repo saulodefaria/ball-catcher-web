@@ -1,28 +1,44 @@
 # Ball Catcher
 
-Use your webcam and your hands to catch falling balls. Choose Easy, Medium, Hard, or Extreme. Each catch earns a point, a missed ball costs a life, and catching a heart restores a life up to a maximum of five. [Watch the gameplay demo](https://www.loom.com/share/1dd3c0434f2e4cdd998974a5ced44f15?sid=6818d17d-1384-40a8-81f8-da972e41fbe1).
+A webcam arcade game built with React, TypeScript and Canvas. Reach for falling balls with either hand, or play with a mouse or touchscreen.
 
-## Local development
+![Ball Catcher title screen](docs/ball-catcher.png)
 
-Install Node.js 22.19 or later, then run `npm ci`. Create `.env.local` in the project root with your Roboflow **publishable** browser key for the `distress-detection-a0xh3` model, version 3.
+## Play
 
-```dotenv
-VITE_INFERENCEJS_API_KEY=your_publishable_key
-VITE_DEBUG=false
-```
+Pick a difficulty and press **Start game**. Allow camera access and hold a hand in view. The mint brackets show the catch area. The countdown starts when the tracker sees a hand. If it loses sight of both hands for 1.5 seconds, the round freezes until a hand returns.
 
-Set `VITE_DEBUG=true` to display hand detection boxes. Vite embeds these variables in the browser bundle at build time. If migrating an existing environment, rename `NEXT_PUBLIC_INFERENCEJS_API_KEY` and `NEXT_PUBLIC_DEBUG` to the names above. The obsolete server-side `HAND_DETECTION_API_KEY` can be omitted.
+Each ball is worth one point. A missed ball costs a life. Hearts restore one life up to five. Use the pause button or Escape to take a break. The best score and sound preference are saved in the browser.
 
-Run `npm run dev` and open the local URL printed by Vite. Allow camera access and choose a difficulty. Gameplay needs a WebRTC-capable browser, a camera, and network access to load the model. React Webcam supplies frames to InferenceJS, which runs detection in the browser.
+## Run locally
 
-## Static build and preview
+Use Node.js 22.19 or later.
 
 ```sh
-npm run typecheck
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. No API keys or environment variables are needed. Camera play requires a secure context, so use localhost on the same device or HTTPS to test from a phone. Mouse and touch mode skip the camera and model download entirely.
+
+## How it works
+
+- **Hand tracking** runs in a dedicated Web Worker using [MediaPipe Hand Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker?tab=Web). Vite serves the [pinned model](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task) and WebAssembly runtime from the same origin. Camera frames stay on the device. Only one frame is in flight at a time.
+- **Startup and recovery** wait for camera playback, a working prediction and a visible hand. A failed or stalled worker is terminated and retried with increasing delays. Pausing, leaving the game or switching tabs releases the camera.
+- **Geometry** maps normalized landmarks into the mirrored video after accounting for the centered crop. The canvas uses CSS pixels for hit testing and scales its backing buffer for high-density displays.
+- **Gameplay** uses elapsed time and normalized fall progress so resizing preserves the time left to catch each ball. One animation loop handles movement, collisions and effects.
+
+## Verify and deploy
+
+```sh
+npx playwright install chromium
+npm test
 npm run build
 npm run preview
 ```
 
-Vite builds the React 19 and TypeScript app into `dist/`. Tailwind CSS 3 runs through PostCSS. Wrangler serves that directory locally at `http://localhost:8787`.
+Playwright exercises the real worker with a synthetic camera and an interrupted model request. Separate tests cover delayed startup, tracking loss, permissions, mobile layout, touch input, scoring and replay. For a hardware check, start a camera round, reach toward each edge, then rotate the phone and check that the brackets still follow your hand.
 
-`npm run deploy` builds the app and deploys the Workers Static Assets to `catch.saulofaria.com` (and the `ball-catcher.<account-subdomain>.workers.dev` preview URL).
+The build type-checks the project and writes static assets to `dist/`. Wrangler previews the build at [localhost:8787](http://localhost:8787). `npm run deploy` publishes to Cloudflare Workers Static Assets at `catch.saulofaria.com`.
+
+[Watch the original gameplay demo](https://www.loom.com/share/1dd3c0434f2e4cdd998974a5ced44f15?sid=6818d17d-1384-40a8-81f8-da972e41fbe1) for an earlier version of the game.
