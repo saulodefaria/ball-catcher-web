@@ -1,6 +1,8 @@
 # Ball Catcher
 
-A webcam arcade game built with React, TypeScript and Canvas. Reach for falling balls with either hand, or play with a mouse or touchscreen.
+[Play Ball Catcher](https://catch.saulofaria.com) in your browser. Reach for falling balls with either hand, or play with a mouse or touchscreen.
+
+The game uses React and TypeScript with Vite. Canvas renders the arcade scene, and MediaPipe tracks your hands on your device.
 
 ![Ball Catcher title screen](docs/ball-catcher.png)
 
@@ -15,6 +17,8 @@ Each ball is worth one point. A missed ball costs a life. Hearts restore one lif
 Use Node.js 22.19 or later.
 
 ```sh
+git clone https://github.com/saulodefaria/ball-catcher-web.git
+cd ball-catcher-web
 npm ci
 npm run dev
 ```
